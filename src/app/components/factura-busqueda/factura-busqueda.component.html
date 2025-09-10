@@ -1,0 +1,64 @@
+<div class="container">
+  <h2>Proyecto de componentes - Búsqueda</h2>
+
+  <div class="busqueda-tipo">
+    <div>
+      <label for="radioCliente">Cliente</label>
+      <input type="radio" id="radioCliente" name="tipoBusqueda" value="cliente" [(ngModel)]="tipoBusqueda" (change)="onTipoBusquedaChange()">
+    </div>
+    <div>
+      <label for="radioNumero">Número Factura</label>
+      <input type="radio" id="radioNumero" name="tipoBusqueda" value="numero" [(ngModel)]="tipoBusqueda" (change)="onTipoBusquedaChange()">
+    </div>
+  </div>
+
+  <br><br>
+
+  <div class="busqueda-controles">
+    <div>
+      <label for="searchCliente">Cliente</label>
+      <select id="searchCliente" [disabled]="tipoBusqueda !== 'cliente'" [(ngModel)]="clienteSeleccionado">
+        <option [ngValue]="null" disabled>-- Seleccione un cliente --</option>
+        <option *ngFor="let cliente of clientes" [value]="cliente.clienteID">{{ cliente.nombre }}</option>
+      </select>
+    </div>
+    <div>
+      <label for="searchNumero">Número de factura</label>
+      <input type="text" id="searchNumero" [disabled]="tipoBusqueda !== 'numero'" [(ngModel)]="numeroFactura" placeholder="Ej: FAC-2024-0000123">
+    </div>
+    <button (click)="buscar()" [disabled]="isLoading">{{ isLoading ? 'Buscando...' : 'Buscar' }}</button>
+  </div>
+
+  <br><br>
+
+  <!-- Sección de Resultados -->
+  <div class="results-area">
+    <div *ngIf="isLoading" class="feedback-message">Cargando resultados...</div>
+    <div *ngIf="error" class="feedback-message error">{{ error }}</div>
+    
+    <div *ngIf="!isLoading && busquedaRealizada">
+      <!-- Tabla de Resultados -->
+      <table *ngIf="facturas.length > 0; else noResults">
+        <thead>
+          <tr>
+            <th>Número de factura</th>
+            <th>Fecha Emisión</th>
+            <th>Total facturado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let factura of facturas">
+            <td>{{ factura.numeroFactura }}</td>
+            <td>{{ factura.fechaEmision | date:'dd/MM/yyyy' }}</td>
+            <td>{{ factura.totalFacturado | currency:'USD':'symbol':'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Plantilla para cuando no hay resultados -->
+      <ng-template #noResults>
+        <div class="feedback-message">No se encontraron facturas con los criterios especificados.</div>
+      </ng-template>
+    </div>
+  </div>
+</div>

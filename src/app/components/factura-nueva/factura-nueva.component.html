@@ -1,0 +1,63 @@
+<div class="container">
+  <h2>Nueva factura <button (click)="limpiarFormulario()">Nuevo</button></h2>
+
+  <!-- Encabezado -->
+  <div class="encabezado">
+    <div>
+      <label for="cliente">Cliente</label>
+      <select id="cliente" [(ngModel)]="factura.clienteID">
+        <option *ngFor="let c of clientes" [value]="c.clienteID">{{c.nombre}} {{c.apellido}}</option>
+      </select>
+    </div>
+    <div>
+      <label for="numeroFactura">Número de Factura</label>
+      <input type="text" id="numeroFactura" [(ngModel)]="factura.numeroFactura">
+    </div>
+  </div>
+
+  <button (click)="agregarProducto()">Agregar producto</button>
+
+  <!-- Tabla de Detalles -->
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Precio unitario</th>
+        <th>Cantidad</th>
+        <th>Imagen</th>
+        <th>Totales</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let detalle of detalles; let i = index">
+        <td>
+          <select [ngModel]="detalle.productoID" (ngModelChange)="onProductoChange($event, i)">
+            <option *ngFor="let p of productos" [value]="p.productoID">{{p.nombre}}</option>
+          </select>
+        </td>
+        <td>{{ detalle.precioUnitario | currency }}</td>
+        <td>
+          <input type="number" min="1" [(ngModel)]="detalle.cantidad" (ngModelChange)="recalcularTotales()">
+        </td>
+        <td>
+          <img [src]="detalle.urlImagen" *ngIf="detalle.urlImagen" alt="Producto" width="50">
+        </td>
+        <td>{{ (detalle.precioUnitario * detalle.cantidad) | currency }}</td>
+        <td><button (click)="eliminarProducto(i)">Eliminar</button></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Resumen -->
+  <div class="resumen">
+    <div>Sub Total:</div>
+    <div>{{ subTotal | currency }}</div>
+    <div>Impuestos ({{ impuestoPorcentaje * 100 }}%):</div>
+    <div>{{ valorImpuesto | currency }}</div>
+    <div><strong>Total:</strong></div>
+    <div><strong>{{ totalGeneral | currency }}</strong></div>
+  </div>
+
+  <button class="guardar" (click)="guardarFactura()">Guardar</button>
+</div>
